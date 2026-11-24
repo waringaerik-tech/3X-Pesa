@@ -1,0 +1,472 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>3x pesa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one column. Demo banner, then the fake offer, then a reveal that explains the trick, a quiz, and where to report. */
+:root {
+  --bg: #171d55;
+  --surface: #232965;
+  --fg: #f3f4ff;
+  --muted: #b6b9d8;
+  --line: #444a86;
+  --accent: #7457dc;
+  --accent-fg: #ffffff;
+  --warn-bg: #313878;
+  --warn-fg: #f3f4ff;
+  --warn-line: #8d6bf0;
+  --danger: #ff8ba7;
+  --danger-bg: #402b66;
+  --ok: #d2a1ff;
+  --ok-bg: #393272;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171d55; --surface: #232965; --fg: #f3f4ff; --muted: #b6b9d8; --line: #444a86;
+    --accent: #7457dc; --accent-fg: #ffffff;
+    --warn-bg: #313878; --warn-fg: #f3f4ff; --warn-line: #8d6bf0;
+    --danger: #ff8ba7; --danger-bg: #402b66; --ok: #d2a1ff; --ok-bg: #393272;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171d55; --surface: #232965; --fg: #f3f4ff; --muted: #b6b9d8; --line: #444a86;
+  --accent: #7457dc; --accent-fg: #ffffff;
+  --warn-bg: #313878; --warn-fg: #f3f4ff; --warn-line: #8d6bf0;
+  --danger: #ff8ba7; --danger-bg: #402b66; --ok: #d2a1ff; --ok-bg: #393272;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background:
+    radial-gradient(circle at 78% 8%, rgba(177, 74, 219, .14), transparent 26rem),
+    radial-gradient(circle at 18% 42%, rgba(96, 112, 255, .10), transparent 30rem),
+    linear-gradient(135deg, #090b1e 0%, #11152f 38%, #171d55 100%);
+  color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+.brand { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.brand h1 { display: flex; align-items: center; justify-content: center; gap: 11px; font-size: 2.55rem; letter-spacing: -.06em; }
+.brand h1 span {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
+  background: linear-gradient(135deg, #7460ef 0%, #b14adb 100%); color: #fff;
+  font-size: 1.15rem; letter-spacing: -.04em; box-shadow: 0 8px 24px rgba(132, 82, 225, .35);
+}
+.brand p { color: var(--muted); font-size: .9rem; }
+.brand .powered { margin-top: 2px; font-size: .68rem; font-weight: 600; letter-spacing: .13em; }
+.brand .powered strong { color: #d3b3ff; }
+.banner {
+  background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-line); border-radius: 8px;
+  padding: 12px 14px; font-size: .92rem;
+}
+.banner strong { letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; display: block; margin-bottom: 2px; }
+.panel {
+  background: linear-gradient(145deg, rgba(38, 42, 93, .98), rgba(20, 23, 58, .98));
+  border: 1px solid rgba(139, 107, 240, .28);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 18px 45px rgba(8, 10, 48, .24);
+}
+.offer-stage {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(420px, 1.8fr) minmax(220px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.chat-panel { padding: 14px; gap: 12px; }
+.chat-panel h2 { font-size: .95rem; letter-spacing: .08em; }
+.chat-caption { color: var(--warn-fg); font-size: .76rem; line-height: 1.4; }
+.chat-list {
+  display: grid;
+  gap: 9px;
+  max-height: 420px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.chat-list::-webkit-scrollbar { display: none; }
+.chat-message {
+  padding: 10px 11px;
+  border-left: 3px solid #53d9e8;
+  border-radius: 0 10px 10px 10px;
+  background: rgba(15, 30, 47, .78);
+  scroll-snap-align: start;
+}
+.chat-user {
+  display: block;
+  margin-bottom: 4px;
+  color: #53d9e8;
+  font-size: .7rem;
+  font-weight: 700;
+}
+.chat-message:nth-child(even) {
+  border-left-color: #ffd84a;
+  background: rgba(38, 37, 32, .78);
+}
+.chat-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 4px; }
+.chat-tag {
+  padding: 1px 5px; border-radius: 4px; background: #ffd84a; color: #171719;
+  font-size: .61rem; font-weight: 800; letter-spacing: .04em;
+}
+.chat-message p { font-size: .78rem; line-height: 1.4; }
+.chat-message small { display: block; margin-top: 5px; color: var(--muted); font-size: .68rem; line-height: 1.4; }
+.reveal { max-width: 720px; width: 100%; align-self: center; }
+@media (max-width: 980px) {
+  .wrap { max-width: 720px; }
+  .offer-stage { grid-template-columns: 1fr; }
+}
+.balance-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.label { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.balance-row .left .label { color: var(--fg); }
+.balance-row .right { text-align: right; }
+.amount { font-family: var(--font-display); font-weight: 700; font-size: 2rem; font-variant-numeric: tabular-nums; transition: opacity .5s; }
+.fake-tag { font-size: .75rem; color: var(--danger); font-weight: 600; }
+.offer { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; align-items: end; }
+.offer .offer-label { grid-column: 1 / -1; font-weight: 600; font-variant-numeric: tabular-nums; transition: opacity .5s; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+input[type="tel"] {
+  font: inherit; width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--fg); transition: opacity .5s;
+}
+button { font: inherit; cursor: pointer; }
+.send, .btn {
+  background: linear-gradient(135deg, #7460ef 0%, #9a55dd 100%);
+  color: var(--accent-fg);
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 22px;
+  font-weight: 600;
+  box-shadow: 0 8px 22px rgba(132, 82, 225, .28);
+}
+.send:hover, .btn:not(.secondary):hover {
+  background: linear-gradient(135deg, #836ff2 0%, #b05ee7 100%);
+  transform: translateY(-1px);
+}
+.btn.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.gone { opacity: 0; pointer-events: none; }
+.sent-note { color: var(--muted); font-size: .9rem; min-height: 1.4em; }
+.sent-toast {
+  position: fixed; z-index: 10; left: 50%; top: 50%;
+  display: flex; align-items: center; gap: 12px; padding: 12px 18px;
+  color: #fff; background: linear-gradient(135deg, #5c45c5, #873caa);
+  border: 1px solid rgba(211, 179, 255, .45); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+  opacity: 0; visibility: hidden; transform: translate(-50%, calc(-50% + 14px));
+  transition: opacity .2s ease, transform .2s ease, visibility .2s;
+}
+.sent-toast.show { opacity: 1; visibility: visible; transform: translate(-50%, -50%); }
+.sent-toast .spinner {
+  display: none; width: 18px; height: 18px; flex: 0 0 18px;
+  border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff;
+  border-radius: 50%; animation: sent-spin .7s linear infinite;
+}
+.sent-toast.loading .spinner { display: block; }
+.sent-toast span { color: #eee8ff; font-size: .82rem; }
+.sent-toast strong { font-size: 1rem; letter-spacing: .08em; }
+@keyframes sent-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sent-toast .spinner { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .chat-list { scroll-behavior: auto; } }
+.reveal { display: none; flex-direction: column; gap: 14px; border-color: var(--danger); }
+.reveal.show { display: flex; }
+.reveal .head { background: var(--danger-bg); color: var(--danger); border-radius: 8px; padding: 12px 14px; font-weight: 600; }
+.flags { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.flags li { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.flags li b { display: block; font-family: var(--font-display); }
+.flags li span { color: var(--muted); font-size: .94rem; }
+.math { font-variant-numeric: tabular-nums; background: var(--bg); border-radius: 8px; padding: 12px 14px; font-size: .94rem; }
+.q { display: flex; flex-direction: column; gap: 8px; padding-bottom: 6px; }
+.q + .q { border-top: 1px solid var(--line); padding-top: 14px; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.opt.right { background: var(--ok-bg); border-color: var(--ok); }
+.opt.wrong { background: var(--danger-bg); border-color: var(--danger); }
+.explain { font-size: .92rem; color: var(--muted); min-height: 1.2em; }
+.report { display: grid; gap: 10px; }
+.report div { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.report b { font-family: var(--font-display); display: block; }
+.report span { color: var(--muted); font-size: .93rem; overflow-wrap: anywhere; }
+.foot { color: var(--muted); font-size: .85rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="brand">
+    <div>
+      <h1><span aria-hidden="true">3x</span> Pesa</h1>
+      <p class="powered">POWERED BY <strong>NELSON FOUNDATION</strong></p>
+    </div>
+   
+  </header>
+
+ 
+  <div class="offer-stage">
+  <aside class="panel chat-panel" aria-label="Fictional training chat, left side">
+    <h2>YESTERDAY'S GIVEAWAY</h2>
+    
+   
+    <div class="chat-list" tabindex="0" aria-label="Fictional giveaway chat examples">
+      <article class="chat-message">
+        <span class="chat-user">USER · 07XX****27</span>
+        <p>“They asked me to share my PIN to confirm.”</p>
+        <small>Never share your PIN or one-time security code.</small>
+      </article>
+      <article class="chat-message">
+        <span class="chat-user">USER · 07XX****39</span>
+        <p>“The screenshot looks official. Is it proof?”</p>
+        <small>Verify offers through official channels, not forwarded images.</small>
+      </article>
+      <article class="chat-message">
+        <span class="chat-user">USER · 07XX****95</span>
+        <p>“They sent me a link to sign in and claim the prize.”</p>
+        <small>Do not enter passwords through unexpected links; check the official site directly.</small>
+      </article>
+      <article class="chat-message">
+        <span class="chat-user">USER · 07XX****88</span>
+        <p>“My first transfer is pending, should I send again?”</p>
+        <small>Do not send more money to chase a promised payout.</small>
+      </article>
+    </div>
+  </aside>
+
+  <section class="panel" aria-labelledby="demo-title">
+    <h2 id="demo-title">Step 1: Try the offer</h2>
+    <p>Pick an option and press Send to : +254116562349</p>
+
+    <div class="balance-row">
+      <div class="left"><span class="label">Balance</span><br><span class="label">Give away balance</span></div>
+      <div class="right"><div class="amount" id="balance">356,012</div><span class="fake-tag">Give Away Balance</span></div>
+    </div>
+
+    <form class="offer" data-offer="500" autocomplete="off">
+      <div class="offer-label" id="l500">500 for 1,500</div>
+      <div class="field">
+        <label class="label" for="in500">Phone Number</label>
+        <input type="tel" id="in500" inputmode="tel" autocomplete="off" required maxlength="13" pattern="(?:\+254|0)[17][0-9]{8}" title="Enter a Kenyan number, such as 0712345678 or +254712345678" placeholder="0712345678">
+      </div>
+      <button class="send" type="button">Send</button>
+    </form>
+
+    <form class="offer" data-offer="1000" autocomplete="off">
+      <div class="offer-label" id="l1000">1,000 for 3,000</div>
+      <div class="field">
+        <label class="label" for="in1000">Phone Number</label>
+        <input type="tel" id="in1000" inputmode="tel" autocomplete="off" required maxlength="13" pattern="(?:\+254|0)[17][0-9]{8}" title="Enter a Kenyan number, such as 0712345678 or +254712345678" placeholder="0712345678">
+      </div>
+      <button class="send" type="button">Send</button>
+    </form>
+
+    <p class="sent-note" id="note" aria-live="polite"></p>
+  </section>
+
+  <aside class="panel chat-panel" aria-label="Fictional training chat, right side">
+    <h2>YESTERDAY'S GIVEAWAY</h2>
+   
+    
+  
+    <div class="chat-list" tabindex="0" aria-label="Fictional giveaway chat examples">
+      <article class="chat-message">
+
+        <p>“They asked me to pay again to unlock the payout.”</p>
+        <small>Never pay an extra fee to receive promised winnings.</small>
+      </article>
+      <article class="chat-message">
+       
+        <p>“A screenshot shows someone won — is that enough?”</p>
+        <small>No. Screenshots and anonymous testimonials can be faked.</small>
+      </article>
+      <article class="chat-message">
+       
+        <p>“Someone in the group says they got paid.”</p>
+        <small>Anonymous comments can be staged; check independently.</small>
+      </article>
+      <article class="chat-message">
+       
+        <small>Referral pressure does not prove a giveaway is legitimate.</small>
+      </article>
+      <article class="chat-message">
+       
+        <p>“They guarantee KSh 3,000 from KSh 1,000.”</p>
+        <small>Guaranteed high returns are a major warning sign.</small>
+      </article>
+      <article class="chat-message">
+        <p>“They say I won, but need a processing fee first.”</p>
+        <small>Legitimate prizes should not require an upfront release fee.</small>
+      </article>
+      <article class="chat-message">
+        <p>“A friend forwarded it, so it must be safe?”</p>
+        <small>Accounts can be compromised; verify through another trusted channel.</small>
+      </article>
+      <article class="chat-message">
+        <p>“They asked for the code that arrived by SMS.”</p>
+        <small>Never share one-time codes, PINs, or passwords.</small>
+      </article>
+      <article class="chat-message">
+        <p>“The countdown restarted when I reloaded.”</p>
+        <small>Fake timers create pressure; take time to check the claim.</small>
+      </article>
+      <article class="chat-message">
+        <p>“They want a fee to move the prize to my wallet.”</p>
+        <small>Do not pay unexpected fees to claim a supposed reward.</small>
+      </article>
+      <article class="chat-message">
+        <p>“They guarantee the prize only if I pay right now.”</p>
+        <small>Guaranteed returns combined with urgency are a warning sign.</small>
+      </article>
+      <article class="chat-message">
+        <p>“They asked me to install an unfamiliar app to claim.”</p>
+        <small>Do not install apps from unsolicited links; verify independently.</small>
+      </article>
+    </div>
+  </aside>
+  </div>
+
+  <div class="sent-toast" id="sentToast" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <strong>SENT</strong>
+
+  </div>
+
+  <section class="panel reveal" id="reveal" aria-labelledby="reveal-title">
+    <h2 id="reveal-title">Step 2: What just happened</h2>
+    <div class="head">If this were real.</div>
+    <div class="math" id="math"></div>
+    <ul class="flags">
+      <li><b>Guaranteed 3x returns</b><span>.</span></li>
+      <li><b>A big "give away balance"</b><span>Anyone can type a number on a web page. It proves nothing about money held anywhere.</span></li>
+      <li><b>You pay first, payout never</b><span></span></li>
+      <li><b>Set amounts and urgency</b><span>Fixed tiers like 500 and 1,000 push you to act fast and send again to "unlock" more.</span></li>
+      <li><b>It spreads through trust</b><span></span></li>
+    </ul>
+    <div><button class="btn secondary" type="button" id="reset">Reset the demo</button></div>
+  </section>
+
+
+
+
+
+<script src="chat-messages.js"></script>
+<script>
+(function () {
+  var toast = document.getElementById('sentToast');
+  var toastTitle = toast.querySelector('strong');
+  var toastMessage = document.getElementById('toastMessage');
+  var note = document.getElementById('note');
+  var toastTimer;
+  var loadingTimer;
+
+  var chatLists = document.querySelectorAll('.chat-list');
+  if (Array.isArray(window.CHAT_MESSAGES) && chatLists.length) {
+    var perList = Math.ceil(window.CHAT_MESSAGES.length / chatLists.length);
+
+    chatLists.forEach(function (list, listIndex) {
+      list.textContent = '';
+      var start = listIndex * perList;
+      var end = Math.min(start + perList, window.CHAT_MESSAGES.length);
+
+      for (var i = start; i < end; i++) {
+        var article = document.createElement('article');
+        var meta = document.createElement('div');
+        var user = document.createElement('span');
+        var message = document.createElement('p');
+
+        article.className = 'chat-message';
+        meta.className = 'chat-meta';
+        user.className = 'chat-user';
+        user.textContent = 'USER · 07XX****' + String((i * 37 + 7) % 100).padStart(2, '0');
+        message.textContent = window.CHAT_MESSAGES[i];
+
+        meta.appendChild(user);
+        if (i % 4 === 0) {
+          var tag = document.createElement('span');
+          tag.className = 'chat-tag';
+          tag.textContent = 'WINNER';
+          meta.appendChild(tag);
+        }
+
+        article.appendChild(meta);
+        article.appendChild(message);
+        list.appendChild(article);
+      }
+    });
+  }
+
+  document.querySelectorAll('.chat-message').forEach(function (message) {
+    if (message.querySelector('.chat-user')) return;
+    var user = document.createElement('span');
+    var suffix = String(Math.floor(Math.random() * 100)).padStart(2, '0');
+    user.className = 'chat-user';
+    user.textContent = 'USER · 07XX****' + suffix;
+    message.insertBefore(user, message.firstChild);
+  });
+
+  document.querySelectorAll('form.offer').forEach(function (form) {
+    var button = form.querySelector('.send');
+    var input = form.querySelector('input[type="tel"]');
+
+    button.addEventListener('click', function () {
+      if (!input.reportValidity()) return;
+
+      input.value = '';
+
+      window.clearTimeout(toastTimer);
+      window.clearTimeout(loadingTimer);
+      
+      toastMessage.textContent = 'Processing simulation...';
+      toast.classList.add('show', 'loading');
+
+      loadingTimer = window.setTimeout(function () {
+        toast.classList.remove('loading');
+        toastTitle.textContent = 'SENT';
+        toastMessage.textContent = 'Demo only — nothing was sent or saved.';
+        note.textContent = 'Demo only. No phone number or money was sent or saved.';
+
+        toastTimer = window.setTimeout(function () {
+          toast.classList.remove('show');
+        }, 2200);
+      }, 900);
+    });
+  });
+
+  document.querySelectorAll('.chat-list').forEach(function (list) {
+    var messages = list.querySelectorAll('.chat-message');
+    var slideIndex = 0;
+    var cycleStarted = Date.now();
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    window.setInterval(function () {
+      if (Date.now() - cycleStarted >= 8 * 60 * 1000) {
+        slideIndex = 0;
+        cycleStarted = Date.now();
+        list.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        return;
+      }
+
+      slideIndex = (slideIndex + 1) % messages.length;
+      var listTop = list.getBoundingClientRect().top;
+      var nextTop = slideIndex === 0
+        ? 0
+        : list.scrollTop + messages[slideIndex].getBoundingClientRect().top - listTop;
+      list.scrollTo({ top: nextTop, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }, 2800);
+  });
+})();
+</script>
+
+</body></html>
