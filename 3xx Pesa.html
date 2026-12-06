@@ -131,19 +131,38 @@ p { margin: 0; }
   .wrap { max-width: 720px; }
   .offer-stage { grid-template-columns: 1fr; }
 }
-.balance-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.offer-instruction {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  padding: 24px;
+  background: rgba(15, 30, 47, .78);
+  border: 2px solid #ffd84a;
+  border-radius: 24px;
+  margin-bottom: 20px;
+}
+.demo-disclosure {
+  padding: 10px 12px;
+  border: 1px solid var(--warn-line);
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-size: .88rem;
+  font-weight: 600;
+  text-align: center;
+}
+.balance-row { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
 .label { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-.balance-row .left .label { color: var(--fg); }
-.balance-row .right { text-align: right; }
+.balance-row .label { color: var(--fg); }
 .amount { font-family: var(--font-display); font-weight: 700; font-size: 2rem; font-variant-numeric: tabular-nums; transition: opacity .5s; }
-.fake-tag { font-size: .75rem; color: var(--danger); font-weight: 600; }
-.offer { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; align-items: end; }
+.offer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; align-items: end; }
 .offer .offer-label { grid-column: 1 / -1; font-weight: 600; font-variant-numeric: tabular-nums; transition: opacity .5s; }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 input[type="tel"] {
   font: inherit; width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--bg); color: var(--fg); transition: opacity .5s;
+  background: var(--bg); color: var(--fg);
 }
+.send { justify-self: start; min-width: 100px; }
 button { font: inherit; cursor: pointer; }
 .send, .btn {
   background: linear-gradient(135deg, #7460ef 0%, #9a55dd 100%);
@@ -246,28 +265,27 @@ button { font: inherit; cursor: pointer; }
   </aside>
 
   <section class="panel" aria-labelledby="demo-title">
-    <h2 id="demo-title">Step 1: Try the offer</h2>
-    <p>Pick an option and press Send to : +254116562349</p>
+    <h2 class="offer-instruction" id="demo-title">Pick an option, and pay to : +254116562349</h2>
 
     <div class="balance-row">
-      <div class="left"><span class="label">Balance</span><br><span class="label">Give away balance</span></div>
-      <div class="right"><div class="amount" id="balance">356,012</div><span class="fake-tag">Give Away Balance</span></div>
+
+      <div class="amount" id="balance">KSh 354,012</div>
     </div>
 
-    <form class="offer" data-offer="500" autocomplete="off">
-      <div class="offer-label" id="l500">500 for 1,500</div>
+    <form class="offer" data-offer="500">
+      <div class="offer-label" id="l500">KSh 500 for KSh 1,500</div>
       <div class="field">
-        <label class="label" for="in500">Phone Number</label>
-        <input type="tel" id="in500" inputmode="tel" autocomplete="off" required maxlength="13" pattern="(?:\+254|0)[17][0-9]{8}" title="Enter a Kenyan number, such as 0712345678 or +254712345678" placeholder="0712345678">
+        <label class="label" for="test-phone-500">Phone number </label>
+        <input type="tel" id="test-phone-500" inputmode="tel" autocomplete="off" placeholder="e.g. 0700 000 000">
       </div>
       <button class="send" type="button">Send</button>
     </form>
 
-    <form class="offer" data-offer="1000" autocomplete="off">
-      <div class="offer-label" id="l1000">1,000 for 3,000</div>
+    <form class="offer" data-offer="1000">
+      <div class="offer-label" id="l1000">KSh 1,000 for KSh 3,000</div>
       <div class="field">
-        <label class="label" for="in1000">Phone Number</label>
-        <input type="tel" id="in1000" inputmode="tel" autocomplete="off" required maxlength="13" pattern="(?:\+254|0)[17][0-9]{8}" title="Enter a Kenyan number, such as 0712345678 or +254712345678" placeholder="0712345678">
+        <label class="label" for="test-phone-1000">Phone number </label>
+        <input type="tel" id="test-phone-1000" inputmode="tel" autocomplete="off" placeholder="e.g. 0700 000 000">
       </div>
       <button class="send" type="button">Send</button>
     </form>
@@ -339,8 +357,7 @@ button { font: inherit; cursor: pointer; }
 
   <div class="sent-toast" id="sentToast" role="status" aria-live="polite">
     <span class="spinner" aria-hidden="true"></span>
-    <strong>SENT</strong>
-
+    <strong>DEMO</strong>
   </div>
 
   <section class="panel reveal" id="reveal" aria-labelledby="reveal-title">
@@ -357,6 +374,7 @@ button { font: inherit; cursor: pointer; }
     <div><button class="btn secondary" type="button" id="reset">Reset the demo</button></div>
   </section>
 
+  <footer class="foot">Demo only — no money was moved or saved.</footer>
 
 
 
@@ -366,10 +384,17 @@ button { font: inherit; cursor: pointer; }
 (function () {
   var toast = document.getElementById('sentToast');
   var toastTitle = toast.querySelector('strong');
-  var toastMessage = document.getElementById('toastMessage');
   var note = document.getElementById('note');
+  var balanceDisplay = document.getElementById('balance');
+  var resetButton = document.getElementById('reset');
+  var currentBalance = Number(balanceDisplay.textContent.replace(/[^\d]/g, ''));
+  var initialBalance = currentBalance;
+  var simulationRunning = false;
   var toastTimer;
   var loadingTimer;
+  var formatBalance = function (amount) {
+    return 'KSh ' + amount.toLocaleString('en-US');
+  };
 
   var chatLists = document.querySelectorAll('.chat-list');
   if (Array.isArray(window.CHAT_MESSAGES) && chatLists.length) {
@@ -418,30 +443,56 @@ button { font: inherit; cursor: pointer; }
 
   document.querySelectorAll('form.offer').forEach(function (form) {
     var button = form.querySelector('.send');
-    var input = form.querySelector('input[type="tel"]');
 
     button.addEventListener('click', function () {
-      if (!input.reportValidity()) return;
-
-      input.value = '';
+      if (simulationRunning) return;
+      var amount = Number(form.getAttribute('data-offer'));
+      if (!Number.isFinite(amount) || amount <= 0) {
+        note.textContent = 'Unable to run the demo: invalid offer amount.';
+        return;
+      }
+      var payout = amount * 3;
+      simulationRunning = true;
+      document.querySelectorAll('.offer .send').forEach(function (sendButton) {
+        sendButton.disabled = true;
+      });
+      resetButton.disabled = true;
 
       window.clearTimeout(toastTimer);
       window.clearTimeout(loadingTimer);
-      
-      toastMessage.textContent = 'Processing simulation...';
+
+      toastTitle.textContent = 'LOADING...';
       toast.classList.add('show', 'loading');
+      currentBalance -= payout;
+      balanceDisplay.textContent = formatBalance(currentBalance);
+      note.textContent = 'Simulation: -KSh ' + payout.toLocaleString('en-US') +
+        ' deducted from the fictional balance.';
 
       loadingTimer = window.setTimeout(function () {
         toast.classList.remove('loading');
         toastTitle.textContent = 'SENT';
-        toastMessage.textContent = 'Demo only — nothing was sent or saved.';
-        note.textContent = 'Demo only. No phone number or money was sent or saved.';
+        note.textContent = 'Simulation complete: -KSh ' + payout.toLocaleString('en-US') +
+          '. Fictional balance: ' + formatBalance(currentBalance) + '. No money moved.';
+        simulationRunning = false;
+        document.querySelectorAll('.offer .send').forEach(function (sendButton) {
+          sendButton.disabled = false;
+        });
+        resetButton.disabled = false;
 
         toastTimer = window.setTimeout(function () {
           toast.classList.remove('show');
         }, 2200);
-      }, 900);
+      }, 5000);
     });
+  });
+
+  resetButton.addEventListener('click', function () {
+    if (simulationRunning) return;
+    window.clearTimeout(toastTimer);
+    currentBalance = initialBalance;
+    balanceDisplay.textContent = formatBalance(currentBalance);
+    note.textContent = 'Demo reset. Fictional balance: ' + formatBalance(currentBalance) + '.';
+    toast.classList.remove('show', 'loading');
   });
 
   document.querySelectorAll('.chat-list').forEach(function (list) {
