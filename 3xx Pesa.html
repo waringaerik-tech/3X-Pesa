@@ -387,14 +387,23 @@ button { font: inherit; cursor: pointer; }
   var note = document.getElementById('note');
   var balanceDisplay = document.getElementById('balance');
   var resetButton = document.getElementById('reset');
-  var currentBalance = Number(balanceDisplay.textContent.replace(/[^\d]/g, ''));
-  var initialBalance = currentBalance;
+  var balanceStorageKey = '3xpesa.balance';
+  var initialBalance = Number(balanceDisplay.textContent.replace(/[^\d]/g, ''));
+  var savedBalance = window.localStorage.getItem(balanceStorageKey);
+  var currentBalance = savedBalance === null ? initialBalance : Number(savedBalance);
   var simulationRunning = false;
   var toastTimer;
   var loadingTimer;
   var formatBalance = function (amount) {
     return 'KSh ' + amount.toLocaleString('en-US');
   };
+
+  if (!Number.isFinite(currentBalance)) {
+    currentBalance = initialBalance;
+    window.localStorage.removeItem(balanceStorageKey);
+    note.textContent = 'Saved demo balance was invalid; using the starting balance.';
+  }
+  balanceDisplay.textContent = formatBalance(currentBalance);
 
   var chatLists = document.querySelectorAll('.chat-list');
   if (Array.isArray(window.CHAT_MESSAGES) && chatLists.length) {
@@ -464,6 +473,7 @@ button { font: inherit; cursor: pointer; }
       toastTitle.textContent = 'LOADING...';
       toast.classList.add('show', 'loading');
       currentBalance -= payout;
+      window.localStorage.setItem(balanceStorageKey, String(currentBalance));
       balanceDisplay.textContent = formatBalance(currentBalance);
       note.textContent = 'Simulation: -KSh ' + payout.toLocaleString('en-US') +
         ' deducted from the fictional balance.';
@@ -490,6 +500,7 @@ button { font: inherit; cursor: pointer; }
     if (simulationRunning) return;
     window.clearTimeout(toastTimer);
     currentBalance = initialBalance;
+    window.localStorage.setItem(balanceStorageKey, String(currentBalance));
     balanceDisplay.textContent = formatBalance(currentBalance);
     note.textContent = 'Demo reset. Fictional balance: ' + formatBalance(currentBalance) + '.';
     toast.classList.remove('show', 'loading');
